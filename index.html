@@ -1,90 +1,399 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progate</title>
-  <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+  <title>EC Growth Lab | ECサイト売上アップの実践ノウハウ</title>
+  <meta name="description" content="ECサイト運営者向けの売上アップ実践教材。営業・マーケティング・サイト改善のプロが教える、すぐに使えるノウハウ集。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" type="text/css" href="stylesheet.css">
 </head>
 <body>
+  <!-- ヘッダー -->
   <header>
     <div class="container">
-      <div class="header-left">
-        <img class="logo" src="https://prog-8.com/images/html/advanced/main_logo.png">
-      </div>
-      <span class="fa fa-bars menu-icon"></span>
-      <div class="header-right">
-        <a href="#">レッスン</a>
-        <a href="#">新規登録</a>
-        <a href="#" class="login">ログイン</a>
+      <div class="header-inner">
+        <a href="#" class="logo">EC Growth Lab</a>
+        <nav class="nav-menu">
+          <a href="#problems">よくある悩み</a>
+          <a href="#products">教材一覧</a>
+          <a href="#profile">プロフィール</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a href="#products" class="header-cta">教材を見る</a>
+        <button class="menu-toggle" aria-label="メニュー">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
   </header>
-  <div class="top-wrapper">
+
+  <!-- ヒーローセクション -->
+  <section class="hero">
     <div class="container">
-      <h1>LEARN TO CODE.<br>LEARN TO BE CREATIVE.</h1>
-      <p>Progateはオンラインプログラミング学習サービスです。<br>初心者にもやさしいスライドとレッスンで、ウェブサービスを作りながらプログラミングを学んでいきましょう。</p>
-      <div class="btn-wrapper">
-        <a href="#" class="btn signup">新規登録はこちら</a>
-        <p>or</p>
-        <a href="#" class="btn facebook"><span class="fa fa-facebook"></span>Facebookで登録</a>
-        <a href="#" class="btn twitter"><span class="fa fa-twitter"></span>Twitterで登録</a>
+      <div class="hero-content">
+        <p class="hero-label">ECサイト運営者のための実践教材</p>
+        <h1>売上が伸び悩むECサイトを<br><span class="highlight">月商100万円</span>に導く<br>実践ノウハウ集</h1>
+        <p class="hero-description">営業10年×マーケティング×サイト制作の経験から生まれた<br>「今日から使える」具体的な改善メソッドをお届けします</p>
+        <div class="hero-buttons">
+          <a href="#products" class="btn btn-primary">無料サンプルを受け取る</a>
+          <a href="#products" class="btn btn-secondary">教材一覧を見る</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-number">500+</span>
+            <span class="stat-label">ダウンロード数</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">98%</span>
+            <span class="stat-label">満足度</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">150%</span>
+            <span class="stat-label">平均売上UP</span>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="lesson-wrapper">
+  </section>
+
+  <!-- 課題提起セクション -->
+  <section id="problems" class="problems">
     <div class="container">
-      <div class="heading">
-        <h2>Learn Where to Get Started!</h2>
-      </div>
-      <div class="lessons">
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/html.png">
-            <p>HTML & CSS</p>
-          </div>
-          <p class="text-contents">ウェブページの作成に使用される言語です。HTMLとCSSを組み合わせることで、静的なページを作り上げることができます。</p>
+      <h2 class="section-title">こんなお悩みありませんか？</h2>
+      <div class="problems-grid">
+        <div class="problem-card">
+          <div class="problem-icon">😰</div>
+          <h3>アクセスはあるのに売れない</h3>
+          <p>PVは増えてきたのに、なぜか購入に繋がらない...サイトのどこを改善すればいいか分からない</p>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/jQuery.png">
-            <p>jQuery</p>
-          </div>
-          <p class="text-contents">素敵な動きを手軽に実装できるJavaScriptライブラリです。 アニメーション効果をつけたり、Ajax（エイジャックス）を使って外部ファイルを読み込んだりと色々なことができます。</p>
+        <div class="problem-card">
+          <div class="problem-icon">📉</div>
+          <h3>広告費ばかりかかる</h3>
+          <p>広告を出しても費用対効果が合わない。もっと効率的な集客方法を知りたい</p>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/ruby.png">
-            <p>Ruby</p>
-          </div>
-          <p class="text-contents">オープンソースの動的なプログラミング言語で、 シンプルさと高い生産性を備えています。大きなWebアプリケーションから小さな日用ツールまで、さまざまなソフトウェアを作ることができます。</p>
+        <div class="problem-card">
+          <div class="problem-icon">🤔</div>
+          <h3>リピーターが増えない</h3>
+          <p>新規獲得はできても、2回目の購入に繋がらない。LTVを上げる方法が分からない</p>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/php.png">
-            <p>PHP</p>
-          </div>
-          <p class="text-contents">HTMLだけではページの内容を変えることはできません。PHPはHTMLにプログラムを埋め込み、それを可能にします。</p>
+        <div class="problem-card">
+          <div class="problem-icon">⏰</div>
+          <h3>時間が足りない</h3>
+          <p>運営業務に追われて、改善施策を考える時間がない。効率化したい</p>
         </div>
       </div>
-      <div class="clear"></div>
+      <p class="problems-message">これらの悩み、<strong>すべて解決できます。</strong></p>
     </div>
-  </div>
-  <div class="message-wrapper">
+  </section>
+
+  <!-- 選ばれる理由 -->
+  <section class="reasons">
     <div class="container">
-      <div class="heading">
-        <h2>さぁ、あなたもProgateでプログラミングを学んでみませんか?</h2>
-        <h3>Let's learn to code, learn to be creative!</h3>
+      <h2 class="section-title">選ばれる3つの理由</h2>
+      <div class="reasons-grid">
+        <div class="reason-card">
+          <div class="reason-number">01</div>
+          <h3>すぐに使える具体的なテンプレート</h3>
+          <p>理論だけでなく、コピペで使えるメールテンプレート、チェックリスト、改善シートなど実践ツールが満載。明日から即実行できます。</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-number">02</div>
+          <h3>営業×マーケ×制作の掛け算ノウハウ</h3>
+          <p>単なるテクニックではなく、「売れる仕組み」を作る本質的な考え方。3つの視点を組み合わせた独自メソッドです。</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-number">03</div>
+          <h3>個人事業主の現実に即した内容</h3>
+          <p>大企業向けの施策ではなく、少ない予算・一人運営でも成果が出る方法に特化。あなたの状況に合った改善ができます。</p>
+        </div>
       </div>
-      <span class="btn message">さっそく開発する</span>
     </div>
-  </div>
+  </section>
+
+  <!-- 商品セクション -->
+  <section id="products" class="products">
+    <div class="container">
+      <h2 class="section-title">デジタル教材ラインナップ</h2>
+      <p class="section-subtitle">あなたの課題に合わせて選べる実践教材</p>
+
+      <div class="products-grid">
+        <!-- 商品1 -->
+        <div class="product-card featured">
+          <div class="product-badge">人気No.1</div>
+          <div class="product-image">
+            <span class="product-emoji">📚</span>
+          </div>
+          <div class="product-content">
+            <h3>EC売上改善 完全パック</h3>
+            <p class="product-description">サイト改善からリピーター獲得まで、EC運営に必要なノウハウを完全網羅した決定版</p>
+            <ul class="product-includes">
+              <li>売れるサイト改善チェックリスト（50項目）</li>
+              <li>高CVRの商品ページテンプレート</li>
+              <li>リピート率を上げるメール戦略</li>
+              <li>月次改善レポートフォーマット</li>
+            </ul>
+            <div class="product-price">
+              <span class="price-original">¥39,800</span>
+              <span class="price-current">¥29,800</span>
+              <span class="price-tax">（税込）</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-full">今すぐ購入する</a>
+          </div>
+        </div>
+
+        <!-- 商品2 -->
+        <div class="product-card">
+          <div class="product-image">
+            <span class="product-emoji">🎯</span>
+          </div>
+          <div class="product-content">
+            <h3>CVR改善テンプレート集</h3>
+            <p class="product-description">購入率を上げる商品ページ・カートページの改善ポイントとテンプレート</p>
+            <ul class="product-includes">
+              <li>商品ページ構成テンプレート</li>
+              <li>購入を後押しするコピー例文集</li>
+              <li>カート離脱防止チェックリスト</li>
+            </ul>
+            <div class="product-price">
+              <span class="price-current">¥9,800</span>
+              <span class="price-tax">（税込）</span>
+            </div>
+            <a href="#" class="btn btn-secondary btn-full">詳細を見る</a>
+          </div>
+        </div>
+
+        <!-- 商品3 -->
+        <div class="product-card">
+          <div class="product-image">
+            <span class="product-emoji">📧</span>
+          </div>
+          <div class="product-content">
+            <h3>リピーター獲得メール戦略</h3>
+            <p class="product-description">一度きりの購入を常連客に変える、ステップメール完全ガイド</p>
+            <ul class="product-includes">
+              <li>シーン別メールテンプレート20種</li>
+              <li>配信タイミング設計シート</li>
+              <li>件名A/Bテスト事例集</li>
+            </ul>
+            <div class="product-price">
+              <span class="price-current">¥12,800</span>
+              <span class="price-tax">（税込）</span>
+            </div>
+            <a href="#" class="btn btn-secondary btn-full">詳細を見る</a>
+          </div>
+        </div>
+
+        <!-- 商品4 -->
+        <div class="product-card">
+          <div class="product-image">
+            <span class="product-emoji">📊</span>
+          </div>
+          <div class="product-content">
+            <h3>EC分析・改善ダッシュボード</h3>
+            <p class="product-description">Googleスプレッドシートで使える、売上分析と改善管理ツール</p>
+            <ul class="product-includes">
+              <li>売上・利益自動計算シート</li>
+              <li>商品別ABC分析テンプレート</li>
+              <li>月次KPIトラッキングシート</li>
+            </ul>
+            <div class="product-price">
+              <span class="price-current">¥7,800</span>
+              <span class="price-tax">（税込）</span>
+            </div>
+            <a href="#" class="btn btn-secondary btn-full">詳細を見る</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 無料コンテンツ -->
+      <div class="free-content">
+        <div class="free-content-inner">
+          <div class="free-content-text">
+            <span class="free-badge">無料</span>
+            <h3>まずは無料で試してみませんか？</h3>
+            <p>「ECサイト売上チェックリスト30」を無料でプレゼント。<br>メールアドレスを登録するだけで、今すぐダウンロードできます。</p>
+          </div>
+          <form class="free-content-form">
+            <input type="email" placeholder="メールアドレス" required>
+            <button type="submit" class="btn btn-primary">無料で受け取る</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お客様の声 -->
+  <section class="testimonials">
+    <div class="container">
+      <h2 class="section-title">ご利用者の声</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            <p>「チェックリストに沿って改善しただけで、翌月の売上が1.5倍に。具体的で分かりやすく、すぐに実行できました。」</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">A.S</div>
+            <div class="author-info">
+              <span class="author-name">A.S 様</span>
+              <span class="author-business">アパレルEC運営 / 開業2年目</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            <p>「メールテンプレートが秀逸。リピート率が20%から35%まで改善しました。コピペで使えるのが本当に助かります。」</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">K.T</div>
+            <div class="author-info">
+              <span class="author-name">K.T 様</span>
+              <span class="author-business">食品EC運営 / 開業4年目</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            <p>「一人で運営しているので時間がなかったのですが、優先順位が明確になり、効率よく改善できるようになりました。」</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">M.Y</div>
+            <div class="author-info">
+              <span class="author-name">M.Y 様</span>
+              <span class="author-business">雑貨EC運営 / 開業1年目</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- プロフィール -->
+  <section id="profile" class="profile">
+    <div class="container">
+      <div class="profile-inner">
+        <div class="profile-image">
+          <div class="profile-avatar">👨‍💼</div>
+        </div>
+        <div class="profile-content">
+          <h2>プロフィール</h2>
+          <p class="profile-name">EC Growth Lab 代表</p>
+          <div class="profile-career">
+            <h4>経歴</h4>
+            <ul>
+              <li>法人営業10年（累計売上30億円以上）</li>
+              <li>Webマーケティング会社にてEC支援を担当</li>
+              <li>100社以上のECサイト制作・改善に携わる</li>
+              <li>現在は個人事業主向けEC支援に特化</li>
+            </ul>
+          </div>
+          <p class="profile-message">「売る」「届ける」「作る」の3つの視点から、本当に成果の出るEC運営をサポートします。大手向けの難しい施策ではなく、個人でも今日から実践できる方法をお伝えしています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq">
+    <div class="container">
+      <h2 class="section-title">よくあるご質問</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Q.</span>
+            <p>購入後、どのように届きますか？</p>
+          </div>
+          <div class="faq-answer">
+            <span>A.</span>
+            <p>決済完了後、すぐにダウンロードリンクをメールでお送りします。PDF形式なので、スマホ・PC・タブレットどれでも閲覧可能です。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Q.</span>
+            <p>EC初心者でも使えますか？</p>
+          </div>
+          <div class="faq-answer">
+            <span>A.</span>
+            <p>はい、初心者の方でも分かりやすいように作成しています。専門用語には解説をつけ、具体的な手順を示しているので、順番に進めるだけで実践できます。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Q.</span>
+            <p>どのECプラットフォームに対応していますか？</p>
+          </div>
+          <div class="faq-answer">
+            <span>A.</span>
+            <p>BASE、STORES、Shopify、カラーミーショップ、楽天、Amazonなど、主要なプラットフォームすべてに応用できる内容です。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Q.</span>
+            <p>返金保証はありますか？</p>
+          </div>
+          <div class="faq-answer">
+            <span>A.</span>
+            <p>デジタル商品の性質上、購入後の返金は原則お受けしておりません。そのため、まずは無料のチェックリストで内容をお試しいただくことをおすすめします。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container">
+      <div class="cta-content">
+        <h2>ECサイトの売上を<br>本気で伸ばしたいあなたへ</h2>
+        <p>まずは無料チェックリストから始めてみませんか？<br>500名以上が実践済みのノウハウを、今すぐ手に入れましょう。</p>
+        <a href="#products" class="btn btn-primary btn-large">無料でダウンロードする</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
   <footer>
     <div class="container">
-      <img src="https://prog-8.com/images/html/advanced/footer_logo.png">
-      <p>Learn to Code, Learn to be Creative.</p>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">EC Growth Lab</span>
+          <p>ECサイト運営者のための<br>実践ノウハウを提供しています</p>
+        </div>
+        <div class="footer-links">
+          <a href="#">特定商取引法に基づく表記</a>
+          <a href="#">プライバシーポリシー</a>
+          <a href="#">お問い合わせ</a>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2024 EC Growth Lab. All Rights Reserved.</p>
     </div>
   </footer>
+
+  <script>
+    // モバイルメニュートグル
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      document.querySelector('.nav-menu').classList.toggle('active');
+      this.classList.toggle('active');
+    });
+
+    // スムーススクロール
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.querySelector('.nav-menu').classList.remove('active');
+          document.querySelector('.menu-toggle').classList.remove('active');
+        }
+      });
+    });
+  </script>
 </body>
 </html>
