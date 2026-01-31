@@ -758,6 +758,11 @@
         if (tab.dataset.tab === 'upload' && stream) {
           stopCamera();
         }
+
+        // Auto-start camera when switching to camera tab
+        if (tab.dataset.tab === 'camera' && !stream && !capturedImageData) {
+          startCamera();
+        }
       });
     });
 
@@ -1062,6 +1067,11 @@
       menuToggle.classList.toggle('active');
       navMenu.classList.toggle('active');
     });
+
+    // Auto-start camera on page load if camera tab is active
+    if (document.querySelector('.upload-tab[data-tab="camera"].active')) {
+      startCamera();
+    }
   </script>
 </body>
 </html>
