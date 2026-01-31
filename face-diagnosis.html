@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フェイスタイプ診断 - あなたに似合う帽子を見つけよう</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stylesheet.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@1.0.5/dist/face-landmarks-detection.min.js"></script>
+  <style>
+    /* Face Diagnosis Specific Styles */
+    .diagnosis-hero {
+      padding: 120px 0 60px;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      text-align: center;
+    }
+
+    .diagnosis-hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+
+    .diagnosis-hero p {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 0;
+    }
+
+    .diagnosis-main {
+      padding: 60px 0;
+      background: #fff;
+    }
+
+    .diagnosis-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Upload Section */
+    .upload-section {
+      background: #f8f9fc;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .upload-tabs {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .upload-tab {
+      padding: 12px 32px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #667eea;
+      background: #fff;
+      color: #667eea;
+    }
+
+    .upload-tab.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .upload-tab:hover:not(.active) {
+      background: rgba(102, 126, 234, 0.1);
+    }
+
+    .upload-area {
+      display: none;
+    }
+
+    .upload-area.active {
+      display: block;
+    }
+
+    .camera-container {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    #video, #canvas-preview {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      background: #1a1a2e;
+    }
+
+    #canvas-preview {
+      display: none;
+    }
+
+    .camera-controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .file-drop-zone {
+      border: 3px dashed #667eea;
+      border-radius: 16px;
+      padding: 60px 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: #fff;
+    }
+
+    .file-drop-zone:hover, .file-drop-zone.dragover {
+      background: rgba(102, 126, 234, 0.05);
+      border-color: #764ba2;
+    }
+
+    .file-drop-zone .icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .file-drop-zone h3 {
+      font-size: 1.2rem;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+
+    .file-drop-zone p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    .preview-container {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .preview-container.active {
+      display: block;
+    }
+
+    #preview-image {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* Loading */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(26, 26, 46, 0.9);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: #fff;
+      margin-top: 20px;
+      font-size: 1.1rem;
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+    }
+
+    .results-section.active {
+      display: block;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 40px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .result-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .face-type-name {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .face-type-description {
+      font-size: 1rem;
+      opacity: 0.9;
+      line-height: 1.8;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .recommendations {
+      margin-bottom: 40px;
+    }
+
+    .recommendations h3 {
+      font-size: 1.5rem;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .hat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .hat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .hat-card .hat-emoji {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .hat-card h4 {
+      font-size: 1.1rem;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+
+    .hat-card p {
+      font-size: 0.9rem;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .match-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Age Recommendations */
+    .age-recommendations {
+      background: #f8f9fc;
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+    }
+
+    .age-recommendations h3 {
+      font-size: 1.3rem;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .age-recommendations .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    .age-style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .age-style-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .age-style-card .style-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .age-style-card h4 {
+      font-size: 1rem;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .age-style-card p {
+      font-size: 0.85rem;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* Tips Section */
+    .tips-section {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px;
+      border: 1px solid #eee;
+    }
+
+    .tips-section h3 {
+      font-size: 1.3rem;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .tips-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .tip-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .tip-number {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .tip-content h4 {
+      font-size: 1rem;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .tip-content p {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    /* Retry Button */
+    .retry-section {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid #eee;
+    }
+
+    /* Error Message */
+    .error-message {
+      display: none;
+      background: #fff5f5;
+      border: 1px solid #feb2b2;
+      color: #c53030;
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .error-message.active {
+      display: block;
+    }
+
+    /* Hidden canvas for face detection */
+    #detection-canvas {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .diagnosis-hero {
+        padding: 100px 0 40px;
+      }
+
+      .diagnosis-hero h1 {
+        font-size: 1.6rem;
+      }
+
+      .upload-section {
+        padding: 24px;
+      }
+
+      .upload-tabs {
+        flex-direction: column;
+      }
+
+      .hat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .age-style-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-card {
+        padding: 30px 20px;
+      }
+
+      .face-type-name {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container header-inner">
+      <a href="index.html" class="logo">Face Type Diagnosis</a>
+      <nav class="nav-menu">
+        <a href="#diagnosis">診断する</a>
+        <a href="#about">診断について</a>
+      </nav>
+      <button class="menu-toggle" aria-label="メニュー">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="diagnosis-hero">
+    <div class="container">
+      <h1>あなたの顔型を診断して<br>似合う帽子を見つけよう</h1>
+      <p>AIがあなたの顔型を分析し、ぴったりの帽子をご提案します</p>
+    </div>
+  </section>
+
+  <!-- Main Diagnosis Section -->
+  <section class="diagnosis-main" id="diagnosis">
+    <div class="diagnosis-container">
+      <!-- Upload Section -->
+      <div class="upload-section" id="upload-section">
+        <div class="upload-tabs">
+          <button class="upload-tab active" data-tab="camera">カメラで撮影</button>
+          <button class="upload-tab" data-tab="upload">画像をアップロード</button>
+        </div>
+
+        <!-- Camera Upload -->
+        <div class="upload-area active" id="camera-area">
+          <div class="camera-container">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas-preview"></canvas>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-secondary" id="start-camera">カメラを起動</button>
+            <button class="btn btn-primary" id="capture-btn" style="display: none;">撮影する</button>
+            <button class="btn btn-secondary" id="retake-btn" style="display: none;">撮り直す</button>
+            <button class="btn btn-primary" id="analyze-camera-btn" style="display: none;">この写真で診断</button>
+          </div>
+        </div>
+
+        <!-- File Upload -->
+        <div class="upload-area" id="upload-area">
+          <div class="file-drop-zone" id="drop-zone">
+            <div class="icon">📷</div>
+            <h3>クリックまたはドラッグ&ドロップ</h3>
+            <p>JPG, PNG形式の顔写真をアップロードしてください</p>
+          </div>
+          <input type="file" id="file-input" accept="image/*">
+
+          <div class="preview-container" id="preview-container">
+            <img id="preview-image" alt="プレビュー">
+            <div>
+              <button class="btn btn-secondary" id="change-image">画像を変更</button>
+              <button class="btn btn-primary" id="analyze-btn">この写真で診断</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section" id="results-section">
+        <div class="result-card">
+          <h2>あなたの顔型は...</h2>
+          <div class="face-type-name" id="face-type-name">丸顔</div>
+          <p class="face-type-description" id="face-type-description">
+            顔の縦幅と横幅がほぼ同じで、全体的に丸みを帯びた印象の顔型です。
+            親しみやすく、可愛らしい印象を与えます。
+          </p>
+        </div>
+
+        <div class="recommendations">
+          <h3 id="recommendations-title">丸顔さんにおすすめの帽子</h3>
+          <div class="hat-grid" id="hat-recommendations">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="age-recommendations">
+          <h3>50代女性に人気のスタイル</h3>
+          <p class="subtitle">年齢を重ねた大人の女性に似合う、上品で洗練されたスタイルをご紹介</p>
+          <div class="age-style-grid" id="age-recommendations">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="tips-section">
+          <h3 id="tips-title">丸顔さんの帽子選びのコツ</h3>
+          <div class="tips-list" id="tips-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="retry-section">
+          <button class="btn btn-primary btn-large" id="retry-btn">もう一度診断する</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="problems" id="about">
+    <div class="container">
+      <h2 class="section-title">フェイスタイプ診断とは</h2>
+      <p class="section-subtitle">顔型に合わせた帽子選びで、あなたの魅力を最大限に引き出します</p>
+
+      <div class="problems-grid">
+        <div class="problem-card">
+          <div class="problem-icon">🤖</div>
+          <h3>AI顔型判定</h3>
+          <p>最新のAI技術で顔の特徴点を検出し、5つの顔型（丸顔・面長・卵型・ベース型・逆三角形）を判定します。</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">🎩</div>
+          <h3>パーソナライズ提案</h3>
+          <p>あなたの顔型に合わせて、似合う帽子のタイプと選び方のポイントをご提案します。</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">👒</div>
+          <h3>年齢別スタイル</h3>
+          <p>50代女性に人気のスタイルなど、年齢に合わせた上品で洗練された帽子コーデもご紹介。</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon">🔒</div>
+          <h3>プライバシー安心</h3>
+          <p>画像はお使いの端末内で処理され、サーバーにアップロードされません。安心してお使いいただけます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">顔型を分析中...</p>
+  </div>
+
+  <!-- Hidden canvas for detection -->
+  <canvas id="detection-canvas"></canvas>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Face Type Diagnosis</span>
+          <p>AIで見つける、あなたに似合う帽子</p>
+        </div>
+        <div class="footer-links">
+          <a href="#">プライバシーポリシー</a>
+          <a href="#">利用規約</a>
+          <a href="#">お問い合わせ</a>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2025 Face Type Diagnosis. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // Face Type Diagnosis Tool
+    // ==========================================
+
+    // Face type data
+    const faceTypeData = {
+      round: {
+        name: '丸顔',
+        description: '顔の縦幅と横幅がほぼ同じで、全体的に丸みを帯びた印象の顔型です。親しみやすく、可愛らしい印象を与えます。頬がふっくらとしていて、柔らかな雰囲気が特徴です。',
+        recommendations: [
+          { emoji: '🎩', name: 'つば広ハット', desc: '縦長のシルエットで顔をすっきり見せ、バランスを整えます', match: '相性抜群' },
+          { emoji: '🧢', name: 'キャップ', desc: 'トップに高さのあるタイプがおすすめ。顔の丸みを和らげます', match: 'おすすめ' },
+          { emoji: '👒', name: 'クロッシェ', desc: '深めにかぶれるデザインで縦のラインを強調できます', match: '好相性' }
+        ],
+        tips: [
+          { title: '縦長シルエットを意識', desc: 'トップに高さのある帽子を選んで、顔の縦ラインを強調しましょう' },
+          { title: '深めにかぶる', desc: '浅くかぶると顔が丸く見えやすいので、やや深めにかぶるのがコツです' },
+          { title: 'つばの形に注目', desc: '下向きのつばより、やや上向きか水平なつばが顔をシャープに見せます' }
+        ]
+      },
+      long: {
+        name: '面長',
+        description: '顔の縦幅が横幅より長く、すっきりとしたシャープな印象の顔型です。大人っぽく知的なイメージを与え、様々なスタイルが似合いやすい顔型でもあります。',
+        recommendations: [
+          { emoji: '🎩', name: 'ボーラーハット', desc: '丸みのあるクラウンで顔の縦長感を和らげ、バランスを取ります', match: '相性抜群' },
+          { emoji: '👒', name: 'ベレー帽', desc: '横に広がるシルエットで、顔の縦長さを目立たなくします', match: 'おすすめ' },
+          { emoji: '🧢', name: 'キャスケット', desc: 'ボリュームのあるトップが横幅を足し、バランスを整えます', match: '好相性' }
+        ],
+        tips: [
+          { title: '横幅を意識', desc: 'サイドにボリュームのある帽子を選んで、顔の縦長感をカバーしましょう' },
+          { title: '浅めにかぶる', desc: 'おでこを出して浅めにかぶると、顔の縦の長さが短く見えます' },
+          { title: 'つばは広めに', desc: '横に広がるつばが顔の縦ラインを分断し、バランスを良く見せます' }
+        ]
+      },
+      oval: {
+        name: '卵型',
+        description: '顔の縦幅と横幅のバランスが理想的で、卵を逆さにしたような形の顔型です。どんな帽子も似合いやすい、最もバランスの取れた顔型と言われています。',
+        recommendations: [
+          { emoji: '🎩', name: 'フェドラハット', desc: 'クラシックなデザインがエレガントな印象を引き立てます', match: '相性抜群' },
+          { emoji: '👒', name: 'カンカン帽', desc: 'すっきりしたシルエットが顔のバランスを活かします', match: 'おすすめ' },
+          { emoji: '🧢', name: 'バケットハット', desc: 'トレンド感のあるデザインも難なく着こなせます', match: '好相性' }
+        ],
+        tips: [
+          { title: '何でも挑戦OK', desc: '卵型は最もバランスの良い顔型。様々なデザインに挑戦してみましょう' },
+          { title: '気分で選ぶ', desc: '顔型を気にせず、その日のファッションや気分で帽子を選べます' },
+          { title: '個性を出す', desc: 'ユニークなデザインや大胆なカラーにもトライしてみてください' }
+        ]
+      },
+      square: {
+        name: 'ベース型',
+        description: 'エラが張り、顔の横幅が広めの顔型です。しっかりとした印象で、知的で意志の強さを感じさせます。適切な帽子選びで、柔らかさをプラスできます。',
+        recommendations: [
+          { emoji: '🎩', name: 'つば広帽子', desc: '柔らかなつばでエラの張りをカバーし、優しい印象に', match: '相性抜群' },
+          { emoji: '👒', name: 'クロッシェ', desc: '深くかぶれるデザインで顔の輪郭をソフトに見せます', match: 'おすすめ' },
+          { emoji: '🧢', name: 'ニット帽', desc: '柔らかな素材が顔の角ばった印象を和らげます', match: '好相性' }
+        ],
+        tips: [
+          { title: '丸みのあるデザイン', desc: '角ばったデザインより、丸みを帯びたシルエットの帽子がおすすめです' },
+          { title: '柔らかい素材を選ぶ', desc: 'フェルトやニットなど、柔らかな素材が顔を優しく見せます' },
+          { title: 'つばで輪郭をカバー', desc: 'つばが顔の横幅をカバーし、バランスを整えてくれます' }
+        ]
+      },
+      heart: {
+        name: '逆三角形',
+        description: '額が広く、顎に向かってシャープになる顔型です。知的でシャープな印象を与え、モダンな雰囲気があります。適切な帽子で顎のラインを柔らかく見せられます。',
+        recommendations: [
+          { emoji: '🎩', name: 'クロッシェ', desc: '下部にボリュームのあるデザインで顎のシャープさを和らげます', match: '相性抜群' },
+          { emoji: '👒', name: 'ベレー帽', desc: '斜めにかぶって額の広さをカバーし、バランスを整えます', match: 'おすすめ' },
+          { emoji: '🧢', name: 'キャスケット', desc: 'トップのボリュームが額を目立たなくしてくれます', match: '好相性' }
+        ],
+        tips: [
+          { title: '額をカバー', desc: '前髪を出したり、帽子を深めにかぶって額の広さをカバーしましょう' },
+          { title: '下にボリューム', desc: '顎周りにボリュームを足すデザインでバランスが取れます' },
+          { title: '斜めかぶりもおすすめ', desc: 'ベレー帽などを斜めにかぶると、顔の三角感が和らぎます' }
+        ]
+      }
+    };
+
+    // 50代女性向けスタイル提案
+    const ageRecommendations = [
+      { icon: '👒', name: 'エレガントワイドブリム', desc: 'つば広帽子は日焼け対策にも最適。上品なリボンやシンプルなデザインが大人の女性にぴったりです。' },
+      { icon: '🎩', name: 'クラシックフェドラ', desc: '知的で洗練された印象のフェドラハット。カジュアルにもフォーマルにも合わせやすい万能アイテム。' },
+      { icon: '🧢', name: 'シックなキャスケット', desc: 'ウール素材のキャスケットは秋冬の定番。落ち着いたカラーでコーディネートを引き締めます。' },
+      { icon: '👒', name: 'ナチュラルストローハット', desc: '天然素材の帽子は軽やかで涼しげ。リゾートはもちろん、日常使いにも活躍します。' }
+    ];
+
+    // DOM Elements
+    const uploadTabs = document.querySelectorAll('.upload-tab');
+    const uploadAreas = document.querySelectorAll('.upload-area');
+    const video = document.getElementById('video');
+    const canvasPreview = document.getElementById('canvas-preview');
+    const startCameraBtn = document.getElementById('start-camera');
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const analyzeCameraBtn = document.getElementById('analyze-camera-btn');
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const previewContainer = document.getElementById('preview-container');
+    const previewImage = document.getElementById('preview-image');
+    const changeImageBtn = document.getElementById('change-image');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const uploadSection = document.getElementById('upload-section');
+    const resultsSection = document.getElementById('results-section');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const errorMessage = document.getElementById('error-message');
+    const retryBtn = document.getElementById('retry-btn');
+    const detectionCanvas = document.getElementById('detection-canvas');
+
+    let stream = null;
+    let model = null;
+    let capturedImageData = null;
+
+    // Tab switching
+    uploadTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        uploadTabs.forEach(t => t.classList.remove('active'));
+        uploadAreas.forEach(a => a.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`${tab.dataset.tab}-area`).classList.add('active');
+
+        // Stop camera when switching to upload tab
+        if (tab.dataset.tab === 'upload' && stream) {
+          stopCamera();
+        }
+      });
+    });
+
+    // Camera functions
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
+        });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        canvasPreview.style.display = 'none';
+        startCameraBtn.style.display = 'none';
+        captureBtn.style.display = 'inline-block';
+        retakeBtn.style.display = 'none';
+        analyzeCameraBtn.style.display = 'none';
+        hideError();
+      } catch (err) {
+        showError('カメラへのアクセスが拒否されました。ブラウザの設定を確認してください。');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+    }
+
+    function capturePhoto() {
+      canvasPreview.width = video.videoWidth;
+      canvasPreview.height = video.videoHeight;
+      const ctx = canvasPreview.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      capturedImageData = canvasPreview.toDataURL('image/jpeg');
+
+      video.style.display = 'none';
+      canvasPreview.style.display = 'block';
+      captureBtn.style.display = 'none';
+      retakeBtn.style.display = 'inline-block';
+      analyzeCameraBtn.style.display = 'inline-block';
+
+      stopCamera();
+    }
+
+    function retakePhoto() {
+      capturedImageData = null;
+      startCamera();
+    }
+
+    startCameraBtn.addEventListener('click', startCamera);
+    captureBtn.addEventListener('click', capturePhoto);
+    retakeBtn.addEventListener('click', retakePhoto);
+    analyzeCameraBtn.addEventListener('click', () => analyzeImage(capturedImageData));
+
+    // File upload functions
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        handleFile(file);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        handleFile(file);
+      }
+    });
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        dropZone.style.display = 'none';
+        previewContainer.classList.add('active');
+        hideError();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    changeImageBtn.addEventListener('click', () => {
+      previewContainer.classList.remove('active');
+      dropZone.style.display = 'block';
+      fileInput.value = '';
+    });
+
+    analyzeBtn.addEventListener('click', () => analyzeImage(previewImage.src));
+
+    // Retry button
+    retryBtn.addEventListener('click', () => {
+      resultsSection.classList.remove('active');
+      uploadSection.style.display = 'block';
+      previewContainer.classList.remove('active');
+      dropZone.style.display = 'block';
+      fileInput.value = '';
+      video.style.display = 'none';
+      canvasPreview.style.display = 'none';
+      startCameraBtn.style.display = 'inline-block';
+      captureBtn.style.display = 'none';
+      retakeBtn.style.display = 'none';
+      analyzeCameraBtn.style.display = 'none';
+      capturedImageData = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Error handling
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.classList.add('active');
+    }
+
+    function hideError() {
+      errorMessage.classList.remove('active');
+    }
+
+    // Load TensorFlow model
+    async function loadModel() {
+      if (!model) {
+        model = await faceLandmarksDetection.createDetector(
+          faceLandmarksDetection.SupportedModels.MediaPipeFaceMesh,
+          {
+            runtime: 'tfjs',
+            refineLandmarks: true,
+            maxFaces: 1
+          }
+        );
+      }
+      return model;
+    }
+
+    // Analyze image
+    async function analyzeImage(imageData) {
+      loadingOverlay.classList.add('active');
+      hideError();
+
+      try {
+        // Load image
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = imageData;
+        });
+
+        // Draw to canvas
+        detectionCanvas.width = img.width;
+        detectionCanvas.height = img.height;
+        const ctx = detectionCanvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // Load model and detect
+        const detector = await loadModel();
+        const faces = await detector.estimateFaces(detectionCanvas);
+
+        if (faces.length === 0) {
+          throw new Error('顔を検出できませんでした。正面を向いた明るい写真をお試しください。');
+        }
+
+        // Analyze face type
+        const faceType = analyzeFaceType(faces[0]);
+
+        // Show results
+        showResults(faceType);
+
+      } catch (err) {
+        console.error('Analysis error:', err);
+        showError(err.message || '分析中にエラーが発生しました。もう一度お試しください。');
+        loadingOverlay.classList.remove('active');
+      }
+    }
+
+    // Analyze face type from landmarks
+    function analyzeFaceType(face) {
+      const keypoints = face.keypoints;
+
+      // Get key face points
+      // Jawline points (left to right)
+      const jawLeft = keypoints.find(k => k.name === 'leftCheek') || keypoints[234];
+      const jawRight = keypoints.find(k => k.name === 'rightCheek') || keypoints[454];
+      const chin = keypoints.find(k => k.name === 'chin') || keypoints[152];
+
+      // Forehead and top of face
+      const foreheadTop = keypoints[10];
+      const foreheadLeft = keypoints[67];
+      const foreheadRight = keypoints[297];
+
+      // Calculate face dimensions
+      const faceWidth = Math.abs(jawRight.x - jawLeft.x);
+      const faceHeight = Math.abs(chin.y - foreheadTop.y);
+      const foreheadWidth = Math.abs(foreheadRight.x - foreheadLeft.x);
+      const jawWidth = Math.abs(keypoints[172].x - keypoints[397].x);
+
+      // Calculate ratios
+      const heightToWidthRatio = faceHeight / faceWidth;
+      const foreheadToJawRatio = foreheadWidth / jawWidth;
+
+      // Determine face type based on ratios
+      let faceType = 'oval'; // default
+
+      if (heightToWidthRatio < 1.1) {
+        // Face is relatively wide/short
+        if (foreheadToJawRatio > 1.15) {
+          faceType = 'heart'; // Forehead wider than jaw
+        } else if (foreheadToJawRatio < 0.95) {
+          faceType = 'square'; // Jaw is wider/prominent
+        } else {
+          faceType = 'round'; // Balanced but short
+        }
+      } else if (heightToWidthRatio > 1.3) {
+        // Face is relatively long
+        faceType = 'long';
+      } else {
+        // Balanced ratio
+        if (foreheadToJawRatio > 1.15) {
+          faceType = 'heart';
+        } else if (foreheadToJawRatio < 0.9) {
+          faceType = 'square';
+        } else {
+          faceType = 'oval'; // Ideal balance
+        }
+      }
+
+      return faceType;
+    }
+
+    // Show results
+    function showResults(faceType) {
+      const data = faceTypeData[faceType];
+
+      // Update result card
+      document.getElementById('face-type-name').textContent = data.name;
+      document.getElementById('face-type-description').textContent = data.description;
+      document.getElementById('recommendations-title').textContent = `${data.name}さんにおすすめの帽子`;
+      document.getElementById('tips-title').textContent = `${data.name}さんの帽子選びのコツ`;
+
+      // Update hat recommendations
+      const hatGrid = document.getElementById('hat-recommendations');
+      hatGrid.innerHTML = data.recommendations.map(hat => `
+        <div class="hat-card">
+          <span class="match-badge">${hat.match}</span>
+          <div class="hat-emoji">${hat.emoji}</div>
+          <h4>${hat.name}</h4>
+          <p>${hat.desc}</p>
+        </div>
+      `).join('');
+
+      // Update age recommendations
+      const ageGrid = document.getElementById('age-recommendations');
+      ageGrid.innerHTML = ageRecommendations.map(style => `
+        <div class="age-style-card">
+          <div class="style-icon">${style.icon}</div>
+          <div>
+            <h4>${style.name}</h4>
+            <p>${style.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Update tips
+      const tipsList = document.getElementById('tips-list');
+      tipsList.innerHTML = data.tips.map((tip, i) => `
+        <div class="tip-item">
+          <span class="tip-number">${i + 1}</span>
+          <div class="tip-content">
+            <h4>${tip.title}</h4>
+            <p>${tip.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Show results section
+      uploadSection.style.display = 'none';
+      resultsSection.classList.add('active');
+      loadingOverlay.classList.remove('active');
+
+      // Scroll to results
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Mobile menu toggle
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('active');
+      navMenu.classList.toggle('active');
+    });
+  </script>
+</body>
+</html>
